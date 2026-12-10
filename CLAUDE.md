@@ -18,6 +18,7 @@ Use the Task tool with these specialized subagents for appropriate tasks:
 
 ### Skills
 - **backend-api-test** skill: Use when writing or modifying tests in `tests/backend` directory with pytest and FastAPI TestClient
+- **modern-ui** skill: Use when redesigning the client UI into a SaaS layout with a left sidebar navigation and consistent spacing
 
 ### MCP Tools
 - **ALWAYS use GitHub MCP tools** (`mcp__github__*`) for ALL GitHub operations
@@ -67,10 +68,14 @@ npm install && npm run dev
 - API Client: `client/src/api.js`
 - Backend: `server/main.py`, `server/mock_data.py`
 - Data: `server/data/*.json`
-- Styles: `client/src/App.vue`
+- Styles: `client/src/styles/tokens.css` (design tokens), `client/src/App.vue` (shell and shared classes)
 
 ## Design System
-- Colors: Slate/gray (#0f172a, #64748b, #e2e8f0)
-- Status: green/blue/yellow/red
+- Layout: left sidebar (248px) with navigation and profile menu, sticky top bar with filters and language switcher
+- Sidebar: collapses to an icon rail (72px) via button, starts collapsed at 768-1279px, becomes a drawer below 768px
+- Tokens: all colors, spacing, radii, shadows and z-index layers come from `client/src/styles/tokens.css`; no literal colors in components
+- Colors: GTA 6 inspired sunset gradient (blue, magenta, pink, orange) on a night blue sidebar, light content area; pink accent only for interactive, active and key elements
+- Font: Archivo (`@fontsource-variable/archivo`), condensed heavy for headings and key numbers
+- Status: green/blue/orange/red
 - Charts: Custom SVG, CSS Grid for layouts
 - No emojis in UI
