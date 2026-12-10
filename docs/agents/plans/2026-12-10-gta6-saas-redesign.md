@@ -249,20 +249,20 @@ Pattern: shared classes in `client/src/App.vue` after Phase 1
 
 **Tasks**:
 
-- [ ] `client/src/views/Dashboard.vue` styles (`:729` onwards): all colors, spacing, radii and shadows from tokens; KPI progress bars filled with `--gradient-sunset`.
-- [ ] `client/src/views/Dashboard.vue` template and script colors: donut `stroke` attributes and legend dots (`client/src/views/Dashboard.vue:88-111`) move to classes using `--color-success/info/warning/danger` (order-status meaning stays); the delay color at `client/src/views/Dashboard.vue:202` uses the danger/warning tokens; the category bar color `singleColor` at `client/src/views/Dashboard.vue:412` becomes an accent tone via `var(--…)`.
-- [ ] `client/src/components/ProductDetailModal.vue` and `BacklogDetailModal.vue`: tokens; overlay `z-index: var(--z-modal-nested)`.
+- [x] `client/src/views/Dashboard.vue` styles (`:729` onwards): all colors, spacing, radii and shadows from tokens; KPI progress bars filled with `--gradient-sunset`.
+- [x] `client/src/views/Dashboard.vue` template and script colors: donut `stroke` attributes and legend dots (`client/src/views/Dashboard.vue:88-111`) move to classes using `--color-success/info/warning/danger` (order-status meaning stays); the delay color at `client/src/views/Dashboard.vue:202` uses the danger/warning tokens; the category bar color `singleColor` at `client/src/views/Dashboard.vue:412` becomes an accent tone via `var(--…)`.
+- [x] `client/src/components/ProductDetailModal.vue` and `BacklogDetailModal.vue`: tokens; overlay `z-index: var(--z-modal-nested)`.
 
 **Automated Verification**:
 
-- [ ] Build passes: `cd client && npm run build` (~1 s)
-- [ ] Token check passes for `client/src/views/Dashboard.vue client/src/components/ProductDetailModal.vue client/src/components/BacklogDetailModal.vue` (no output).
-- [ ] Black-box: capture `overview` into `/tmp/ui-redesign/phase2/` at 1440 px; text parity check passes; oracle: `before/overview.txt`.
-- [ ] Black-box: on `/`, `agent-browser click "tr.clickable-row"` (Top Products table, `client/src/views/Dashboard.vue:253-256`) opens `ProductDetailModal`; capture `/tmp/ui-redesign/phase2/overview-modal-1440.png`; the overlay-above-sidebar check prints `true`; oracle: `elementFromPoint` inside the sidebar (see Commands). Close it, then if the shortages table has rows click its first `td` (`client/src/views/Dashboard.vue:191`) to open `BacklogDetailModal` and run the same check.
+- [x] Build passes: `cd client && npm run build` (~1 s)
+- [x] Token check passes for `client/src/views/Dashboard.vue client/src/components/ProductDetailModal.vue client/src/components/BacklogDetailModal.vue` (no output).
+- [x] Black-box: capture `overview` into `/tmp/ui-redesign/phase2/` at 1440 px; text parity check passes; oracle: `before/overview.txt`.
+- [x] Black-box: on `/`, `agent-browser click "tr.clickable-row"` (Top Products table, `client/src/views/Dashboard.vue:253-256`) opens `ProductDetailModal`; capture `/tmp/ui-redesign/phase2/overview-modal-1440.png`; the overlay-above-sidebar check prints `true`; oracle: `elementFromPoint` inside the sidebar (see Commands). Close it, then if the shortages table has rows click its first `td` (`client/src/views/Dashboard.vue:191`) to open `BacklogDetailModal` and run the same check.
 
 **Manual Verification (blocking - gates Phase 3)**:
 
-- [ ] Taste gate: the user opens `/tmp/ui-redesign/phase2/overview-1440.png`, `/tmp/ui-redesign/phase2/overview-modal-1440.png` and `/tmp/ui-redesign/phase1/profile-menu-1440.png` next to `/tmp/ui-redesign/before/overview-1440.png` and approves the palette, the sunset accents and the Archivo display font, or names changes. The other pages still show partly old styles until Phases 3-4 (`client/src/views/Inventory.vue:228-250` and `client/src/views/Reports.vue:324-416` override the shared classes). Changes are applied (tokens, shell or Overview) and re-captured before Phase 3 starts. Commit after approval: `git add client/src/styles/tokens.css client/src/App.vue client/src/views/Dashboard.vue client/src/components/ProductDetailModal.vue client/src/components/BacklogDetailModal.vue client/src/components/ProfileMenu.vue && git commit -m "Restyle the overview in the GTA 6 look"`
+- [x] Taste gate: the user opens `/tmp/ui-redesign/phase2/overview-1440.png`, `/tmp/ui-redesign/phase2/overview-modal-1440.png` and `/tmp/ui-redesign/phase1/profile-menu-1440.png` next to `/tmp/ui-redesign/before/overview-1440.png` and approves the palette, the sunset accents and the Archivo display font, or names changes. The other pages still show partly old styles until Phases 3-4 (`client/src/views/Inventory.vue:228-250` and `client/src/views/Reports.vue:324-416` override the shared classes). Changes are applied (tokens, shell or Overview) and re-captured before Phase 3 starts. Commit after approval: `git add client/src/styles/tokens.css client/src/App.vue client/src/views/Dashboard.vue client/src/components/ProductDetailModal.vue client/src/components/BacklogDetailModal.vue client/src/components/ProfileMenu.vue && git commit -m "Restyle the overview in the GTA 6 look"`
 
 ---
 
@@ -394,6 +394,9 @@ Written during implementation. Empty at plan time.
 - Phase 1 contrast output (all pass; large-text-only pairs are the status base colors, used for 28 px bold numbers): FFFFFF/0B0B1F 19.41, A9A6C9/0B0B1F 8.30, A9A6C9/17133A 7.55, FFFFFF/17133A 17.64, D61F5E/FFFFFF 4.98, FFFFFF/D61F5E 4.98, FFFFFF/C2185B 5.87, D61F5E/FFF0F5 4.51 (accent-soft = #FFF0F5), C2185B/FFF0F5 5.32, D61F5E/F8FAFC 4.76, 64748B/F8FAFC 4.55, 64748B/FFFFFF 4.76, 334155/FFFFFF 10.35, 334155/F1F5F9 9.45, 065F46/D1FAE5 6.78, 92400E/FED7AA 5.24, 991B1B/FECACA 5.74, 1E40AF/DBEAFE 7.15, 3730A3/E0E7FF 8.06, 991B1B/FEF2F2 7.60, 059669/FFFFFF 3.77, D97706/FFFFFF 3.19, DC2626/FFFFFF 4.83, 0284C7/FFFFFF 4.10, 0F172A/F8FAFC 17.06.
 - Added tokens beyond the plan list (badge soft/text pairs, night border, on-night/on-accent, display stretch/weight, control height) so no touched file needs a literal color.
 - Phase 1: the `vue-expert` agent type is not registered in this session (spawn failed with "Agent type not found"), so the worker made the `.vue` edits itself following `.claude/agents/vue-expert.md`.
+- Phase 2: KPI cards use `--space-4` side padding, a two-line label height and `--text-xs` goal text, so all five fit in one row at 1440 with aligned values. `minmax` of `.kpi-grid` is 200px.
+- Phase 2: added tokens `--color-overlay` and `--color-warning-tint` for the modals. Dead CSS in `Dashboard.vue` (line chart, tasks card, old donut) was moved to tokens, not deleted.
+- Phase 2: `vue-expert` is not available to the worker, so the `.vue` edits were made directly.
 
 ### Lessons
 
@@ -401,6 +404,8 @@ Written during implementation. Empty at plan time.
 - Phase 2: with the sidebar the content column is 1128 px at 1440, so `.kpi-grid` (`minmax(220px, 1fr)`, `client/src/views/Dashboard.vue:757`) wraps the fifth KPI card; the mockup shows five in one row.
 - Phase 5: the filter selects are 140 px and shrink, but the top bar has no wrapping yet; check it at 1024 px and 390 px.
 - The browser console already shows `Failed to resolve component: PurchaseOrderModal` and a 404 on `/api/tasks`; both predate the redesign.
+- Pre-existing, seen in Phase 2, not changed: the product modal shows empty "Current Stock" and "Reorder Point" values and formats revenue as `$3.216.557,04`; the donut segments use 440 for a circumference of 408.
+- `agent-browser click` on a row below the fold hits the sticky top bar; run `scrollIntoView({block:'center'})` first.
 
 ## References
 
