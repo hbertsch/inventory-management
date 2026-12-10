@@ -296,18 +296,18 @@ Pattern: `client/src/views/Dashboard.vue` styles after Phase 2
 
 **Tasks**:
 
-- [ ] `client/src/views/Spending.vue` styles (`:494` onwards) and its charts: tokens; chart series use the sunset stops and status tokens.
-- [ ] `client/src/views/Demand.vue` styles (`:226` onwards) and the trend colors returned in the script (`client/src/views/Demand.vue:184-189`, as `var(--color-info|success|danger)`): tokens; increasing/decreasing/stable keep their meaning.
-- [ ] `client/src/views/Reports.vue` styles (`:319` onwards): tokens.
-- [ ] `client/src/components/CostDetailModal.vue` (`:152` onwards): tokens; overlay `z-index: var(--z-modal-nested)`.
-- [ ] Commit: `git add client/src/views/Spending.vue client/src/views/Demand.vue client/src/views/Reports.vue client/src/components/CostDetailModal.vue && git commit -m "Restyle finance, demand and reports with the design tokens"`
+- [x] `client/src/views/Spending.vue` styles (`:494` onwards) and its charts: tokens; chart series use the sunset stops and status tokens.
+- [x] `client/src/views/Demand.vue` styles (`:226` onwards) and the trend colors returned in the script (`client/src/views/Demand.vue:184-189`, as `var(--color-info|success|danger)`): tokens; increasing/decreasing/stable keep their meaning.
+- [x] `client/src/views/Reports.vue` styles (`:319` onwards): tokens.
+- [x] `client/src/components/CostDetailModal.vue` (`:152` onwards): tokens; overlay `z-index: var(--z-modal-nested)`.
+- [x] Commit: `git add client/src/views/Spending.vue client/src/views/Demand.vue client/src/views/Reports.vue client/src/components/CostDetailModal.vue && git commit -m "Restyle finance, demand and reports with the design tokens"`
 
 **Automated Verification**:
 
-- [ ] Build passes: `cd client && npm run build` (~1 s)
-- [ ] Token check passes for the four files above.
-- [ ] Black-box: capture `finance`, `demand`, `reports` into `/tmp/ui-redesign/phase4/` at 1440 px; text parity check passes for all three; oracle: `before` text files.
-- [ ] Black-box: on `/spending`, `agent-browser click ".stacked-bar"` (`client/src/views/Spending.vue:92`) opens `CostDetailModal`; capture `finance-modal-1440.png`; the overlay-above-sidebar check prints `true`; oracle: `elementFromPoint` inside the sidebar (see Commands). Do not click transaction rows (see Commands).
+- [x] Build passes: `cd client && npm run build` (~1 s)
+- [x] Token check passes for the four files above.
+- [x] Black-box: capture `finance`, `demand`, `reports` into `/tmp/ui-redesign/phase4/` at 1440 px; text parity check passes for all three; oracle: `before` text files.
+- [x] Black-box: on `/spending`, `agent-browser click ".stacked-bar"` (`client/src/views/Spending.vue:92`) opens `CostDetailModal`; capture `finance-modal-1440.png`; the overlay-above-sidebar check prints `true`; oracle: `elementFromPoint` inside the sidebar (see Commands). Do not click transaction rows (see Commands).
 
 ---
 
@@ -398,6 +398,7 @@ Written during implementation. Empty at plan time.
 - Phase 2: added tokens `--color-overlay` and `--color-warning-tint` for the modals. Dead CSS in `Dashboard.vue` (line chart, tasks card, old donut) was moved to tokens, not deleted.
 - Phase 2: `vue-expert` is not available to the worker, so the `.vue` edits were made directly.
 - Phase 3: added token `--z-raised: 10` (`tokens.css`) for the order items dropdown. SKUs, order numbers and inventory badges stay on one line; `Orders.vue` lowers the `.stats-grid` column minimum to 200px so the four cards fit one row. `vue-expert` again unavailable, edits made directly.
+- Phase 4: small status text (trend changes, finance and report changes) uses the `--color-*-text` tokens instead of the base `--color-success/info/danger` the Demand task names, because the base colors miss 4.5:1 on white. Chart series are the sunset stops; the colored left borders on Finance, Demand and Reports cards are gone (one card style). The transactions table uses `--space-1` side padding so five columns fit half the page. `vue-expert` again unavailable, edits made directly.
 
 ### Lessons
 
@@ -408,6 +409,7 @@ Written during implementation. Empty at plan time.
 - Pre-existing, seen in Phase 2, not changed: the product modal shows empty "Current Stock" and "Reorder Point" values and formats revenue as `$3.216.557,04`; the donut segments use 440 for a circumference of 408.
 - `agent-browser click` on a row below the fold hits the sticky top bar; run `scrollIntoView({block:'center'})` first.
 - Phase 4: shared `.stats-grid` (min 280px) wraps four cards next to the sidebar; `Reports.vue` has its own `.stats-grid`. Drop view overrides of `.page-header`, `.card-header`, `.card-title`, `.loading`, `.error` so the shared classes apply.
+- Pre-existing, seen in Phase 4, not changed: Demand shows increasing changes as `++50.0%`; Finance mixes `$2.562.000` and `$31,166,853` number formats.
 
 ## References
 
