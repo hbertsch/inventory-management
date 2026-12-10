@@ -26,3 +26,15 @@ export function convertAmount(amount, currency = 'USD') {
   }
   return amount
 }
+
+// Short form for chart axes, e.g. $25K
+export function formatCurrencyCompact(amount, currency = 'USD') {
+  const locale = currency === 'JPY' ? 'ja-JP' : 'en-US'
+  const formatter = new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    notation: 'compact'
+  })
+  // ja-JP writes a full-width yen sign, the other helpers use the narrow one
+  return formatter.format(convertAmount(amount, currency)).replace('￥', '¥')
+}

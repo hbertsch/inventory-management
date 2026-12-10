@@ -6,7 +6,10 @@
     </div>
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
-    <div v-else-if="error" class="error">{{ error }}</div>
+    <div v-else-if="error" class="error">
+      {{ error }}
+      <button type="button" @click="loadForecasts">{{ t('common.retry') }}</button>
+    </div>
     <div v-else>
       <div class="demand-trend-cards">
         <div class="trend-card increasing-card">
@@ -102,6 +105,9 @@
                 </td>
                 <td>{{ translatePeriod(forecast.period) }}</td>
               </tr>
+              <tr v-if="forecasts.length === 0">
+                <td colspan="7">{{ t('common.noMatches') }}</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -141,7 +147,8 @@ export default {
 
     const loadForecasts = async () => {
       try {
-        loading.value = true
+        if (error.value) loading.value = true
+        error.value = null
         const filters = getCurrentFilters()
 
         const [forecastsData, inventoryData] = await Promise.all([
@@ -155,7 +162,8 @@ export default {
         allForecasts.value = forecastsData
         inventoryItems.value = inventoryData
       } catch (err) {
-        error.value = 'Failed to load demand forecasts: ' + err.message
+        error.value = 'Failed to load demand forecasts'
+        console.error(err)
       } finally {
         loading.value = false
       }
@@ -213,6 +221,7 @@ export default {
       t,
       loading,
       error,
+      loadForecasts,
       forecasts,
       getForecastsByTrend,
       getChangePercent,

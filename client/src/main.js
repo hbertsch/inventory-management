@@ -9,19 +9,22 @@ import Orders from './views/Orders.vue'
 import Demand from './views/Demand.vue'
 import Spending from './views/Spending.vue'
 import Reports from './views/Reports.vue'
+import dialog from './directives/dialog'
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', component: Dashboard },
-    { path: '/inventory', component: Inventory },
-    { path: '/orders', component: Orders },
-    { path: '/demand', component: Demand },
-    { path: '/spending', component: Spending },
-    { path: '/reports', component: Reports }
+    // meta.filters: the filters that have an effect on the page
+    { path: '/', component: Dashboard, meta: { filters: ['period', 'location', 'category', 'status'] } },
+    { path: '/inventory', component: Inventory, meta: { filters: ['location', 'category'] } },
+    { path: '/orders', component: Orders, meta: { filters: ['period', 'location', 'category', 'status'] } },
+    { path: '/demand', component: Demand, meta: { filters: ['location', 'category'] } },
+    { path: '/spending', component: Spending, meta: { filters: ['period'] } },
+    { path: '/reports', component: Reports, meta: { filters: ['period', 'location', 'category', 'status'] } }
   ]
 })
 
 const app = createApp(App)
 app.use(router)
+app.directive('dialog', dialog)
 app.mount('#app')

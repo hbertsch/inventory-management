@@ -23,6 +23,7 @@ export default {
       revenueYTD: 'Revenue (Orders) YTD',
       revenueMTD: 'Revenue (Orders) MTD',
       avgProcessingTime: 'Avg Processing Time (Days)',
+      sample: 'Sample value',
       goal: 'Goal'
     },
     summary: {
@@ -46,6 +47,7 @@ export default {
     inventoryShortages: {
       title: 'Inventory Shortages',
       noShortages: 'No inventory shortages - all orders can be fulfilled!',
+      noMatches: 'No shortages match the selected filters',
       noData: 'No inventory data for selected filters',
       orderId: 'Order ID',
       sku: 'SKU',
@@ -152,11 +154,12 @@ export default {
       procurement: 'Procurement',
       operational: 'Operational',
       labor: 'Labor',
-      overhead: 'Overhead'
+      overhead: 'Overhead',
+      showDetails: 'Show cost details for {month}'
     },
     categorySpending: {
       title: 'Spending by Category',
-      ofTotal: 'of total'
+      ofTotal: 'of category spend'
     },
     transactions: {
       title: 'Recent Transactions',
@@ -194,7 +197,6 @@ export default {
     title: 'Performance Reports',
     description: 'View quarterly performance metrics and monthly trends',
     loading: 'Loading reports...',
-    loadError: 'Failed to load reports: {message}',
     quarterlyPerformance: 'Quarterly Performance',
     monthlyRevenueTrend: 'Monthly Revenue Trend',
     monthOverMonth: 'Month-over-Month Analysis',
@@ -344,6 +346,8 @@ export default {
 
   // Common
   common: {
+    retry: 'Retry',
+    noMatches: 'No matching entries',
     loading: 'Loading...',
     error: 'Error',
     noData: 'No data available',

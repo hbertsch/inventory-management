@@ -6,7 +6,10 @@
     </div>
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
-    <div v-else-if="error" class="error">{{ error }}</div>
+    <div v-else-if="error" class="error">
+      {{ error }}
+      <button type="button" @click="loadInventory">{{ t('common.retry') }}</button>
+    </div>
     <div v-else>
       <div class="card">
         <div class="card-header">
@@ -55,19 +58,22 @@
                 class="clickable-row"
                 @click="showItemDetail(item)"
               >
-                <td><strong>{{ item.sku }}</strong></td>
+                <td><button type="button" class="row-link"><strong>{{ item.sku }}</strong></button></td>
                 <td>{{ translateProductName(item.name) }}</td>
                 <td>{{ translateCategory(item.category) }}</td>
                 <td><strong>{{ item.quantity_on_hand }}</strong></td>
                 <td>{{ item.reorder_point }}</td>
-                <td>{{ currencySymbol }}{{ item.unit_cost.toFixed(2) }}</td>
-                <td><strong>{{ currencySymbol }}{{ (item.quantity_on_hand * item.unit_cost).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) }}</strong></td>
+                <td>{{ formatCurrencyWithDecimals(item.unit_cost, currentCurrency, 2) }}</td>
+                <td><strong>{{ formatCurrencyWithDecimals(item.quantity_on_hand * item.unit_cost, currentCurrency, 2) }}</strong></td>
                 <td>{{ translateWarehouse(item.location) }}</td>
                 <td>
                   <span :class="['badge', getStockStatusClass(item)]">
                     {{ getStockStatus(item) }}
                   </span>
                 </td>
+              </tr>
+              <tr v-if="filteredItems.length === 0">
+                <td colspan="9">{{ t('common.noMatches') }}</td>
               </tr>
             </tbody>
           </table>
@@ -88,6 +94,7 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrencyWithDecimals } from '../utils/currency'
 import InventoryDetailModal from '../components/InventoryDetailModal.vue'
 
 export default {
@@ -98,9 +105,6 @@ export default {
   setup() {
     const { t, currentCurrency, translateProductName, translateWarehouse } = useI18n()
 
-    const currencySymbol = computed(() => {
-      return currentCurrency.value === 'JPY' ? '¥' : '$'
-    })
 
     const loading = ref(true)
     const error = ref(null)
@@ -151,7 +155,8 @@ export default {
 
     const loadInventory = async () => {
       try {
-        loading.value = true
+        if (error.value) loading.value = true
+        error.value = null
         const filters = getCurrentFilters()
         // Inventory doesn't support month/status filters, only warehouse and category
         items.value = await api.getInventory({
@@ -159,7 +164,8 @@ export default {
           category: filters.category
         })
       } catch (err) {
-        error.value = 'Failed to load inventory: ' + err.message
+        error.value = 'Failed to load inventory'
+        console.error(err)
       } finally {
         loading.value = false
       }
@@ -207,6 +213,7 @@ export default {
       t,
       loading,
       error,
+      loadInventory,
       items,
       searchQuery,
       filteredItems,
@@ -216,7 +223,8 @@ export default {
       showItemModal,
       selectedItem,
       showItemDetail,
-      currencySymbol,
+      currentCurrency,
+      formatCurrencyWithDecimals,
       translateProductName,
       translateWarehouse
     }
@@ -226,6 +234,7 @@ export default {
 
 <style scoped>
 .card-header {
+  flex-wrap: wrap;
   gap: var(--space-6);
 }
 
@@ -233,7 +242,8 @@ export default {
   position: relative;
   display: flex;
   align-items: center;
-  min-width: 300px;
+  width: 300px;
+  max-width: 100%;
 }
 
 .search-icon {

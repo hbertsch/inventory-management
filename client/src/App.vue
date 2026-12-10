@@ -1,6 +1,6 @@
 <template>
   <div class="app-shell" :class="{ 'is-collapsed': isSidebarCollapsed, 'drawer-open': isDrawerOpen }">
-    <aside class="sidebar">
+    <aside v-dialog="isDrawerOpen ? closeDrawer : null" class="sidebar">
       <div class="sidebar-header">
         <span class="brand-initials">{{ getInitials(t('nav.companyName')) }}</span>
         <span class="brand-name">{{ t('nav.companyName') }}</span>
@@ -15,6 +15,7 @@
           class="nav-item"
           :title="item.label"
           exact-active-class="is-active"
+          @click="closeDrawer"
         >
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -44,11 +45,11 @@
       </div>
     </aside>
 
-    <div class="sidebar-backdrop" @click="isDrawerOpen = false" />
+    <div class="sidebar-backdrop" @click="closeDrawer" />
 
-    <div class="main-column">
+    <div class="main-column" :inert="isDrawerOpen">
       <header class="topbar">
-        <button class="menu-button" aria-label="Open navigation" @click="isDrawerOpen = true">
+        <button class="menu-button" aria-label="Open navigation" @click="openDrawer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                stroke-linecap="round">
             <path d="M4 6h16M4 12h16M4 18h16" />
@@ -80,11 +81,11 @@
 </template>
 
 <script>
-import { ref, onMounted, computed, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { api } from './api'
 import { useAuth } from './composables/useAuth'
 import { useI18n } from './composables/useI18n'
+import { useTasks } from './composables/useTasks'
 import FilterBar from './components/FilterBar.vue'
 import ProfileMenu from './components/ProfileMenu.vue'
 import ProfileDetailsModal from './components/ProfileDetailsModal.vue'
@@ -101,84 +102,31 @@ export default {
     LanguageSwitcher
   },
   setup() {
-    const { currentUser, getInitials } = useAuth()
+    const { getInitials } = useAuth()
     const { t } = useI18n()
+    const { tasks, addTask, deleteTask, toggleTask } = useTasks()
     const showProfileDetails = ref(false)
     const showTasks = ref(false)
-    const apiTasks = ref([])
     // mid-size screens start with the icon rail
     const isSidebarCollapsed = ref(window.innerWidth >= 768 && window.innerWidth < 1280)
     const isDrawerOpen = ref(false)
     const route = useRoute()
 
-    watch(() => route.path, () => {
+    const openDrawer = (event) => {
+      // Safari does not focus a clicked button; the focus returns here on close
+      event.currentTarget.focus()
+      isDrawerOpen.value = true
+    }
+
+    const closeDrawer = () => {
       isDrawerOpen.value = false
-    })
-
-    // Merge mock tasks from currentUser with API tasks
-    const tasks = computed(() => {
-      return [...currentUser.value.tasks, ...apiTasks.value]
-    })
-
-    const loadTasks = async () => {
-      try {
-        apiTasks.value = await api.getTasks()
-      } catch (err) {
-        console.error('Failed to load tasks:', err)
-      }
     }
 
-    const addTask = async (taskData) => {
-      try {
-        const newTask = await api.createTask(taskData)
-        // Add new task to the beginning of the array
-        apiTasks.value.unshift(newTask)
-      } catch (err) {
-        console.error('Failed to add task:', err)
-      }
-    }
+    // browser back/forward and opened modals close the drawer
+    watch([() => route.path, showProfileDetails, showTasks], closeDrawer)
 
-    const deleteTask = async (taskId) => {
-      try {
-        // Check if it's a mock task (from currentUser)
-        const isMockTask = currentUser.value.tasks.some(t => t.id === taskId)
-
-        if (isMockTask) {
-          // Remove from mock tasks
-          const index = currentUser.value.tasks.findIndex(t => t.id === taskId)
-          if (index !== -1) {
-            currentUser.value.tasks.splice(index, 1)
-          }
-        } else {
-          // Remove from API tasks
-          await api.deleteTask(taskId)
-          apiTasks.value = apiTasks.value.filter(t => t.id !== taskId)
-        }
-      } catch (err) {
-        console.error('Failed to delete task:', err)
-      }
-    }
-
-    const toggleTask = async (taskId) => {
-      try {
-        // Check if it's a mock task (from currentUser)
-        const mockTask = currentUser.value.tasks.find(t => t.id === taskId)
-
-        if (mockTask) {
-          // Toggle mock task status
-          mockTask.status = mockTask.status === 'pending' ? 'completed' : 'pending'
-        } else {
-          // Toggle API task
-          const updatedTask = await api.toggleTask(taskId)
-          const index = apiTasks.value.findIndex(t => t.id === taskId)
-          if (index !== -1) {
-            apiTasks.value[index] = updatedTask
-          }
-        }
-      } catch (err) {
-        console.error('Failed to toggle task:', err)
-      }
-    }
+    // the drawer only exists on phones
+    window.matchMedia('(min-width: 768px)').addEventListener('change', closeDrawer)
 
     const navItems = computed(() => [
       { path: '/', label: t('nav.overview'), iconPath: 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z' },
@@ -189,14 +137,14 @@ export default {
       { path: '/reports', label: t('nav.reports'), iconPath: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5' }
     ])
 
-    onMounted(loadTasks)
-
     return {
       t,
       navItems,
       getInitials,
       isSidebarCollapsed,
       isDrawerOpen,
+      openDrawer,
+      closeDrawer,
       showProfileDetails,
       showTasks,
       tasks,
@@ -614,6 +562,38 @@ tbody tr:hover {
   font-size: var(--text-base);
 }
 
+.error button {
+  display: block;
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* button that looks like the surrounding table cell text */
+.row-link {
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.row-link:focus-visible,
+.error button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 /* icon rail */
 @media (min-width: 768px) {
   .is-collapsed .sidebar {
@@ -665,6 +645,8 @@ tbody tr:hover {
     transform: translateX(0);
     visibility: visible;
     box-shadow: var(--shadow-lg);
+    /* visible at once, so the drawer can take the focus */
+    transition: transform 200ms;
   }
 
   .drawer-open .sidebar-backdrop {

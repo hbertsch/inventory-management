@@ -2,7 +2,7 @@
   <Teleport to="body">
     <Transition name="modal">
       <div v-if="isOpen && product" class="modal-overlay" @click="close">
-        <div class="modal-container" @click.stop>
+        <div class="modal-container" v-dialog="close" role="dialog" aria-modal="true" tabindex="-1" @click.stop>
           <div class="modal-header">
             <h3 class="modal-title">Product Details</h3>
             <button class="close-button" @click="close">
@@ -47,7 +47,7 @@
 
               <div class="info-item">
                 <div class="info-label">Total Revenue</div>
-                <div class="info-value">{{ currencySymbol }}{{ product.revenue.toLocaleString() }}</div>
+                <div class="info-value">{{ formatCurrencyWithDecimals(product.revenue, currentCurrency, 2) }}</div>
               </div>
 
               <div class="info-item">
@@ -86,14 +86,10 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrencyWithDecimals } from '../utils/currency'
 
 const { currentCurrency } = useI18n()
-
-const currencySymbol = computed(() => {
-  return currentCurrency.value === 'JPY' ? '¥' : '$'
-})
 
 const props = defineProps({
   isOpen: {

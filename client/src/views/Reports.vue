@@ -6,7 +6,10 @@
     </div>
 
     <div v-if="loading" class="loading">{{ t('reports.loading') }}</div>
-    <div v-else-if="error" class="error">{{ error }}</div>
+    <div v-else-if="error" class="error">
+      {{ error }}
+      <button type="button" @click="loadData">{{ t('common.retry') }}</button>
+    </div>
     <div v-else>
       <!-- Quarterly Performance -->
       <div class="card">
@@ -35,6 +38,9 @@
                     {{ q.fulfillment_rate }}%
                   </span>
                 </td>
+              </tr>
+              <tr v-if="quarterlyData.length === 0">
+                <td colspan="5">{{ t('common.noMatches') }}</td>
               </tr>
             </tbody>
           </table>
@@ -96,6 +102,9 @@
                   <span v-else>-</span>
                 </td>
               </tr>
+              <tr v-if="monthlyData.length === 0">
+                <td colspan="5">{{ t('common.noMatches') }}</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -153,7 +162,7 @@ export default {
 
     const loadData = async () => {
       try {
-        loading.value = true
+        if (error.value) loading.value = true
         error.value = null
         const filters = getCurrentFilters()
         const [quarterly, monthly] = await Promise.all([
@@ -163,7 +172,8 @@ export default {
         quarterlyData.value = quarterly
         monthlyData.value = monthly
       } catch (err) {
-        error.value = t('reports.loadError', { message: err.message })
+        error.value = t('common.error')
+        console.error(err)
       } finally {
         loading.value = false
       }
@@ -262,6 +272,7 @@ export default {
       t,
       loading,
       error,
+      loadData,
       quarterlyData,
       monthlyData,
       totalRevenue,
@@ -288,6 +299,7 @@ export default {
 .chart-container {
   padding: var(--space-8) var(--space-4);
   min-height: 300px;
+  overflow-x: auto;
 }
 
 .bar-chart {

@@ -45,7 +45,7 @@ npm install && npm run dev
 
 ## Key Patterns
 
-**Filter System**: 4 filters (Time Period, Warehouse, Category, Order Status) apply to all data via query params
+**Filter System**: 4 filters (Time Period, Warehouse, Category, Order Status). Each route lists the ones that affect it in `meta.filters` (`client/src/main.js`); only those are shown
 **Data Flow**: Vue filters → `client/src/api.js` → FastAPI → In-memory filtering → Pydantic validation → Computed properties
 **Reactivity**: Raw data in refs (`allOrders`, `inventoryItems`), derived data in computed properties
 
