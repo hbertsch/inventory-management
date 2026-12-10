@@ -155,8 +155,8 @@ def get_item(item_id: str):
 ### CORS Configuration
 
 **Development:**
-- Allow all origins during development (`allow_origins=["*"]`)
-- Useful for frontend dev server on different port
+- Allow only the frontend dev server (`http://localhost:3000`, `http://127.0.0.1:3000`)
+- The server binds to `127.0.0.1`, so it is not reachable from other devices
 
 **Production:**
 - Restrict to specific origins only

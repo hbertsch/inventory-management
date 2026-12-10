@@ -9,6 +9,7 @@ tests/
 ├── pytest.ini          # Pytest configuration
 ├── backend/            # Backend API tests
 │   ├── conftest.py     # Test fixtures and configuration
+│   ├── test_cors.py           # Allowed browser origins (3 tests)
 │   ├── test_inventory.py      # Inventory endpoint tests (10 tests)
 │   ├── test_orders.py         # Orders endpoint tests (15 tests)
 │   ├── test_dashboard.py      # Dashboard endpoint tests (13 tests)
