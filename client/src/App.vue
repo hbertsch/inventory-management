@@ -186,7 +186,7 @@ export default {
       { path: '/orders', label: t('nav.orders'), iconPath: 'M6 2h12l2 4v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6l2-4zM4 6h16M9 10a3 3 0 0 0 6 0' },
       { path: '/spending', label: t('nav.finance'), iconPath: 'M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6' },
       { path: '/demand', label: t('nav.demandForecast'), iconPath: 'M3 17l6-6 4 4 8-8M15 7h6v6' },
-      { path: '/reports', label: 'Reports', iconPath: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5' }
+      { path: '/reports', label: t('nav.reports'), iconPath: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5' }
     ])
 
     onMounted(loadTasks)
