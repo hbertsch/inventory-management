@@ -277,7 +277,7 @@ Pattern: `client/src/views/Dashboard.vue` styles after Phase 2
 - [x] `client/src/views/Inventory.vue` styles (`:227` onwards): tokens, card and table rhythm, search and controls 36 px high.
 - [x] `client/src/views/Orders.vue` styles (`:174` onwards): tokens; the `z-index: 10` at `client/src/views/Orders.vue:252` stays below `--z-topbar`.
 - [x] `client/src/components/InventoryDetailModal.vue` (`:177` onwards): tokens; overlay `z-index: var(--z-modal-nested)`.
-- [ ] Commit: `git add client/src/views/Inventory.vue client/src/views/Orders.vue client/src/components/InventoryDetailModal.vue && git commit -m "Restyle inventory and orders with the design tokens"`
+- [x] Commit: `git add client/src/views/Inventory.vue client/src/views/Orders.vue client/src/components/InventoryDetailModal.vue && git commit -m "Restyle inventory and orders with the design tokens"`
 
 **Automated Verification**:
 
