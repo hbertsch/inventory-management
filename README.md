@@ -30,6 +30,8 @@ A full-stack demo application for a Claude Code workshop — inventory managemen
 # API Docs: http://localhost:8001/docs
 ```
 
+On macOS, `./start.sh` starts both in the background and opens the app and the API docs in the browser. `./stop.sh` stops them.
+
 **Manual startup:**
 
 Backend:
