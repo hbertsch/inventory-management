@@ -274,17 +274,17 @@ Pattern: `client/src/views/Dashboard.vue` styles after Phase 2
 
 **Tasks**:
 
-- [ ] `client/src/views/Inventory.vue` styles (`:227` onwards): tokens, card and table rhythm, search and controls 36 px high.
-- [ ] `client/src/views/Orders.vue` styles (`:174` onwards): tokens; the `z-index: 10` at `client/src/views/Orders.vue:252` stays below `--z-topbar`.
-- [ ] `client/src/components/InventoryDetailModal.vue` (`:177` onwards): tokens; overlay `z-index: var(--z-modal-nested)`.
+- [x] `client/src/views/Inventory.vue` styles (`:227` onwards): tokens, card and table rhythm, search and controls 36 px high.
+- [x] `client/src/views/Orders.vue` styles (`:174` onwards): tokens; the `z-index: 10` at `client/src/views/Orders.vue:252` stays below `--z-topbar`.
+- [x] `client/src/components/InventoryDetailModal.vue` (`:177` onwards): tokens; overlay `z-index: var(--z-modal-nested)`.
 - [ ] Commit: `git add client/src/views/Inventory.vue client/src/views/Orders.vue client/src/components/InventoryDetailModal.vue && git commit -m "Restyle inventory and orders with the design tokens"`
 
 **Automated Verification**:
 
-- [ ] Build passes: `cd client && npm run build` (~1 s)
-- [ ] Token check passes for the three files above.
-- [ ] Black-box: capture `inventory` and `orders` into `/tmp/ui-redesign/phase3/` at 1440 px; text parity check passes for both; oracle: `before` text files.
-- [ ] Black-box: on `/inventory`, `agent-browser click "tr.clickable-row"` (`client/src/views/Inventory.vue:52-56`) opens `InventoryDetailModal`; capture `inventory-modal-1440.png`; the overlay-above-sidebar check prints `true`; oracle: `elementFromPoint` inside the sidebar (see Commands).
+- [x] Build passes: `cd client && npm run build` (~1 s)
+- [x] Token check passes for the three files above.
+- [x] Black-box: capture `inventory` and `orders` into `/tmp/ui-redesign/phase3/` at 1440 px; text parity check passes for both; oracle: `before` text files.
+- [x] Black-box: on `/inventory`, `agent-browser click "tr.clickable-row"` (`client/src/views/Inventory.vue:52-56`) opens `InventoryDetailModal`; capture `inventory-modal-1440.png`; the overlay-above-sidebar check prints `true`; oracle: `elementFromPoint` inside the sidebar (see Commands).
 
 ---
 
@@ -397,6 +397,7 @@ Written during implementation. Empty at plan time.
 - Phase 2: KPI cards use `--space-4` side padding, a two-line label height and `--text-xs` goal text, so all five fit in one row at 1440 with aligned values. `minmax` of `.kpi-grid` is 200px.
 - Phase 2: added tokens `--color-overlay` and `--color-warning-tint` for the modals. Dead CSS in `Dashboard.vue` (line chart, tasks card, old donut) was moved to tokens, not deleted.
 - Phase 2: `vue-expert` is not available to the worker, so the `.vue` edits were made directly.
+- Phase 3: added token `--z-raised: 10` (`tokens.css`) for the order items dropdown. SKUs, order numbers and inventory badges stay on one line; `Orders.vue` lowers the `.stats-grid` column minimum to 200px so the four cards fit one row. `vue-expert` again unavailable, edits made directly.
 
 ### Lessons
 
@@ -406,6 +407,7 @@ Written during implementation. Empty at plan time.
 - The browser console already shows `Failed to resolve component: PurchaseOrderModal` and a 404 on `/api/tasks`; both predate the redesign.
 - Pre-existing, seen in Phase 2, not changed: the product modal shows empty "Current Stock" and "Reorder Point" values and formats revenue as `$3.216.557,04`; the donut segments use 440 for a circumference of 408.
 - `agent-browser click` on a row below the fold hits the sticky top bar; run `scrollIntoView({block:'center'})` first.
+- Phase 4: shared `.stats-grid` (min 280px) wraps four cards next to the sidebar; `Reports.vue` has its own `.stats-grid`. Drop view overrides of `.page-header`, `.card-header`, `.card-title`, `.loading`, `.error` so the shared classes apply.
 
 ## References
 

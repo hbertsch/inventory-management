@@ -95,6 +95,7 @@
   --control-height: 36px;
 
   /* layers: overlays always above the shell */
+  --z-raised: 10;
   --z-topbar: 100;
   --z-backdrop: 190;
   --z-sidebar: 200;
