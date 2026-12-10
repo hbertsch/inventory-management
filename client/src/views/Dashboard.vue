@@ -5,7 +5,7 @@
     </div>
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
-    <div v-else-if="error" class="error">{{ error }}</div>
+    <div v-else-if="error" class="error">{{ error }}<button type="button" @click="loadData">{{ t('common.retry') }}</button></div>
     <div v-else>
       <!-- Key Performance Indicators -->
       <div class="kpi-section">
@@ -16,7 +16,7 @@
               <span class="kpi-label">{{ t('dashboard.kpi.inventoryTurnover') }}</span>
             </div>
             <div class="kpi-value">4.2</div>
-            <div class="kpi-goal">{{ t('dashboard.kpi.goal') }}: 4.5 (-6.67%)</div>
+            <div class="kpi-goal">{{ t('dashboard.kpi.goal') }}: 4.5 (-6.67%) · {{ t('dashboard.kpi.sample') }}</div>
             <div class="kpi-progress-bar">
               <div class="kpi-progress" style="width: 93.33%"></div>
             </div>
@@ -26,10 +26,10 @@
             <div class="kpi-header">
               <span class="kpi-label">{{ t('dashboard.kpi.ordersFulfilled') }}</span>
             </div>
-            <div class="kpi-value">{{ ordersData.fulfilled }}</div>
-            <div class="kpi-goal">{{ t('dashboard.kpi.goal') }}: {{ ordersData.goal }} ({{ calculatePercentage(ordersData.fulfilled, ordersData.goal) }}%)</div>
+            <div class="kpi-value">{{ hasOrders ? statusData.delivered : '-' }}</div>
+            <div class="kpi-goal">{{ t('dashboard.kpi.goal') }}: {{ ordersFulfilledGoal }}<template v-if="hasOrders"> ({{ calculatePercentage(statusData.delivered, ordersFulfilledGoal) }}%)</template></div>
             <div class="kpi-progress-bar">
-              <div class="kpi-progress" :style="{ width: calculatePercentage(ordersData.fulfilled, ordersData.goal) + '%' }"></div>
+              <div class="kpi-progress" :style="{ width: Math.min(calculatePercentage(statusData.delivered, ordersFulfilledGoal), 100) + '%' }"></div>
             </div>
           </div>
 
@@ -37,10 +37,10 @@
             <div class="kpi-header">
               <span class="kpi-label">{{ t('dashboard.kpi.orderFillRate') }}</span>
             </div>
-            <div class="kpi-value">{{ fillRate }}%</div>
-            <div class="kpi-goal">{{ t('dashboard.kpi.goal') }}: 95% ({{ fillRate - 95 > 0 ? '+' : '' }}{{ (fillRate - 95).toFixed(2) }}%)</div>
+            <div class="kpi-value">{{ hasOrders ? fillRate.toFixed(1) + '%' : '-' }}</div>
+            <div class="kpi-goal">{{ t('dashboard.kpi.goal') }}: 95%<template v-if="hasOrders"> ({{ fillRate > 95 ? '+' : '' }}{{ (fillRate - 95).toFixed(2) }}%)</template></div>
             <div class="kpi-progress-bar">
-              <div class="kpi-progress" :style="{ width: (fillRate / 95 * 100) + '%' }"></div>
+              <div class="kpi-progress" :style="{ width: Math.min(fillRate / 95 * 100, 100) + '%' }"></div>
             </div>
           </div>
 
@@ -60,7 +60,7 @@
               <span class="kpi-label">{{ t('dashboard.kpi.avgProcessingTime') }}</span>
             </div>
             <div class="kpi-value">2.8</div>
-            <div class="kpi-goal">{{ t('dashboard.kpi.goal') }}: 3.0 (-6.67%)</div>
+            <div class="kpi-goal">{{ t('dashboard.kpi.goal') }}: 3.0 (-6.67%) · {{ t('dashboard.kpi.sample') }}</div>
             <div class="kpi-progress-bar">
               <div class="kpi-progress" style="width: 93.33%"></div>
             </div>
@@ -147,13 +147,12 @@
               <div v-for="cat in categoryData" :key="cat.name" class="h-bar-item">
                 <div class="h-bar-label">{{ translateCategory(cat.name) }}</div>
                 <div class="h-bar-container">
-                  <div class="h-bar" :style="{ width: (cat.value / maxCategoryValue * 100) + '%', background: cat.color }">
-                    <span class="h-bar-value">{{ selectedCurrency === 'JPY' ? formatCurrency(cat.value, selectedCurrency) : `$${(cat.value / 1000).toFixed(1)}K` }}</span>
-                  </div>
+                  <div class="h-bar" :style="{ width: (cat.value / maxCategoryValue * 100) + '%', background: cat.color }"></div>
                 </div>
+                <span class="h-bar-value">{{ selectedCurrency === 'JPY' ? formatCurrency(cat.value, selectedCurrency) : `$${(cat.value / 1000).toFixed(1)}K` }}</span>
               </div>
             </div>
-            <div v-else class="no-data">{{ t('dashboard.inventoryShortages.noData') }}</div>
+            <div v-else class="no-data">{{ t('common.noMatches') }}</div>
           </div>
         </div>
 
@@ -162,12 +161,13 @@
           <div class="card-header">
             <h3 class="card-title">{{ t('dashboard.inventoryShortages.title') }} ({{ backlogItems.length }})</h3>
           </div>
-          <div v-if="backlogItems.length === 0" class="no-backlog">
+          <div v-if="allBacklogItems.length === 0" class="no-backlog">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="success-icon">
               <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
             </svg>
             <p class="no-backlog-text">{{ t('dashboard.inventoryShortages.noShortages') }}</p>
           </div>
+          <div v-else-if="backlogItems.length === 0" class="no-data">{{ t('dashboard.inventoryShortages.noMatches') }}</div>
           <div v-else class="table-container">
             <table>
               <thead>
@@ -180,49 +180,34 @@
                   <th>{{ t('dashboard.inventoryShortages.shortage') }}</th>
                   <th>{{ t('dashboard.inventoryShortages.daysDelayed') }}</th>
                   <th>{{ t('dashboard.inventoryShortages.priority') }}</th>
-                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 <tr
                   v-for="item in backlogItems"
                   :key="item.id"
+                  class="clickable-row"
+                  @click="showBacklogDetail(item)"
                 >
-                  <td @click="showBacklogDetail(item)" style="cursor: pointer;"><strong>{{ item.order_id }}</strong></td>
-                  <td @click="showBacklogDetail(item)" style="cursor: pointer;"><strong>{{ item.item_sku }}</strong></td>
-                  <td @click="showBacklogDetail(item)" style="cursor: pointer;">{{ translateProductName(item.item_name) }}</td>
-                  <td @click="showBacklogDetail(item)" style="cursor: pointer;">{{ item.quantity_needed }}</td>
-                  <td @click="showBacklogDetail(item)" style="cursor: pointer;">{{ item.quantity_available }}</td>
-                  <td @click="showBacklogDetail(item)" style="cursor: pointer;">
+                  <td><button type="button" class="row-link"><strong>{{ item.order_id }}</strong></button></td>
+                  <td><strong>{{ item.item_sku }}</strong></td>
+                  <td>{{ translateProductName(item.item_name) }}</td>
+                  <td>{{ item.quantity_needed }}</td>
+                  <td>{{ item.quantity_available }}</td>
+                  <td>
                     <span class="badge danger">
                       {{ Math.abs(item.quantity_needed - item.quantity_available) }} {{ t('dashboard.inventoryShortages.unitsShort') }}
                     </span>
                   </td>
-                  <td @click="showBacklogDetail(item)" style="cursor: pointer;">
+                  <td>
                     <span class="delay" :class="{ long: item.days_delayed > 7 }">
                       {{ item.days_delayed }} {{ t('dashboard.inventoryShortages.days') }}
                     </span>
                   </td>
-                  <td @click="showBacklogDetail(item)" style="cursor: pointer;">
+                  <td>
                     <span :class="['badge', item.priority]">
                       {{ translatePriority(item.priority) }}
                     </span>
-                  </td>
-                  <td>
-                    <button
-                      v-if="!item.purchase_order_id"
-                      @click.stop="openPOModal(item)"
-                      class="po-button create"
-                    >
-                      Create PO
-                    </button>
-                    <button
-                      v-else
-                      @click.stop="viewPO(item)"
-                      class="po-button view"
-                    >
-                      View PO
-                    </button>
                   </td>
                 </tr>
               </tbody>
@@ -249,13 +234,16 @@
                 </tr>
               </thead>
               <tbody>
+                <tr v-if="topProducts.length === 0">
+                  <td colspan="7" class="no-data">{{ t('common.noMatches') }}</td>
+                </tr>
                 <tr
                   v-for="item in topProducts"
                   :key="item.sku"
                   class="clickable-row"
                   @click="showProductDetail(item)"
                 >
-                  <td><strong>{{ translateProductName(item.name) }}</strong></td>
+                  <td><button type="button" class="row-link"><strong>{{ translateProductName(item.name) }}</strong></button></td>
                   <td>{{ item.sku }}</td>
                   <td>{{ translateCategory(item.category) }}</td>
                   <td>{{ item.unitsOrdered }}</td>
@@ -286,13 +274,6 @@
       @close="showBacklogModal = false"
     />
 
-    <PurchaseOrderModal
-      :is-open="showPOModal"
-      :backlog-item="selectedBacklogForPO"
-      :mode="poModalMode"
-      @close="showPOModal = false"
-      @po-created="handlePOCreated"
-    />
   </div>
 </template>
 
@@ -324,9 +305,6 @@ export default {
     const selectedProduct = ref(null)
     const showBacklogModal = ref(false)
     const selectedBacklogItem = ref(null)
-    const showPOModal = ref(false)
-    const selectedBacklogForPO = ref(null)
-    const poModalMode = ref('create')
 
     // Use shared filters
     const {
@@ -337,8 +315,7 @@ export default {
       getCurrentFilters
     } = useFilters()
 
-    const ordersData = ref({ fulfilled: 187, goal: 200 })
-    const fillRate = ref(96.8)
+    const ordersFulfilledGoal = 200
 
     const revenueGoal = computed(() => {
       // $800K per month, so if looking at all months (12 months), goal is 12 * 800K = 9.6M
@@ -401,6 +378,14 @@ export default {
         onTimeRate,
         avgFulfillmentDays
       }
+    })
+
+    const hasOrders = computed(() => allOrders.value.length > 0)
+
+    // Share of orders that are not backordered
+    const fillRate = computed(() => {
+      if (!hasOrders.value) return 0
+      return (1 - statusData.value.backordered / allOrders.value.length) * 100
     })
 
     const categoryData = computed(() => {
@@ -559,8 +544,10 @@ export default {
     })
 
     const loadData = async () => {
+      // Show the loading state again only when retrying, so a reload keeps the page
+      if (error.value) loading.value = true
+      error.value = null
       try {
-        loading.value = true
         const filters = getCurrentFilters()
 
         const [summaryData, ordersData, inventoryData, backlogData] = await Promise.all([
@@ -575,7 +562,8 @@ export default {
         inventoryItems.value = inventoryData
         allBacklogItems.value = backlogData
       } catch (err) {
-        error.value = 'Failed to load dashboard data: ' + err.message
+        console.error(err)
+        error.value = 'Failed to load dashboard data'
       } finally {
         loading.value = false
       }
@@ -650,28 +638,6 @@ export default {
       showBacklogModal.value = true
     }
 
-    const openPOModal = (item) => {
-      selectedBacklogForPO.value = item
-      poModalMode.value = 'create'
-      showPOModal.value = true
-    }
-
-    const viewPO = (item) => {
-      selectedBacklogForPO.value = item
-      poModalMode.value = 'view'
-      showPOModal.value = true
-    }
-
-    const handlePOCreated = (poData) => {
-      // Update the backlog item with the new PO ID
-      const item = allBacklogItems.value.find(b => b.id === poData.backlog_item_id)
-      if (item) {
-        item.purchase_order_id = poData.id
-        item.purchase_order = poData
-      }
-      showPOModal.value = false
-    }
-
     // Watch for filter changes and reload data
     watch([selectedPeriod, selectedLocation, selectedCategory, selectedStatus], () => {
       loadData()
@@ -683,8 +649,10 @@ export default {
       t,
       loading,
       error,
+      loadData,
       summary,
-      ordersData,
+      ordersFulfilledGoal,
+      hasOrders,
       fillRate,
       statusData,
       orderHealthMetrics,
@@ -709,18 +677,13 @@ export default {
       showBacklogModal,
       selectedBacklogItem,
       showBacklogDetail,
+      allBacklogItems,
       selectedPeriod,
       selectedCurrency: currentCurrency,
       formatCurrency,
       Math,
       translateProductName,
-      translateWarehouse,
-      showPOModal,
-      selectedBacklogForPO,
-      poModalMode,
-      openPOModal,
-      viewPO,
-      handlePOCreated
+      translateWarehouse
     }
   }
 }
@@ -814,9 +777,15 @@ export default {
 
 .charts-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-6);
   margin-bottom: var(--space-6);
+}
+
+@media (max-width: 1099px) {
+  .charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .chart-card {
@@ -866,7 +835,7 @@ export default {
 /* Order Health Dashboard Styles */
 .order-health-container {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: var(--space-6);
   align-items: center;
   padding: var(--space-4);
@@ -884,7 +853,8 @@ export default {
 
 .donut-svg-compact {
   width: 200px;
-  height: 200px;
+  max-width: 100%;
+  height: auto;
 }
 
 .donut-center-label {
@@ -1017,22 +987,19 @@ export default {
 }
 
 .h-bar-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) 7rem;
   align-items: center;
   gap: var(--space-4);
 }
 
 .h-bar-label {
-  width: 120px;
-  min-width: 120px;
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-text-secondary);
-  flex-shrink: 0;
 }
 
 .h-bar-container {
-  flex: 1;
   height: 32px;
   background: var(--color-bg);
   border-radius: var(--radius-sm);
@@ -1041,17 +1008,26 @@ export default {
 
 .h-bar {
   height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding-right: var(--space-2);
   transition: width 0.6s ease;
 }
 
 .h-bar-value {
   font-size: var(--text-sm);
   font-weight: 700;
-  color: var(--color-on-accent);
+  color: var(--color-text);
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .h-bar-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .h-bar-container {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
 }
 
 .line-chart {
@@ -1157,11 +1133,6 @@ export default {
   color: var(--color-success-text);
   font-weight: 600;
   margin: 0;
-}
-
-.po-button:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
 }
 
 .clickable-row {
@@ -1295,38 +1266,5 @@ export default {
 .task-delete-btn:hover {
   background: var(--color-danger-text);
   transform: scale(1.1);
-}
-
-.po-button {
-  padding: var(--space-2) var(--space-4);
-  border: none;
-  border-radius: var(--radius-sm);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-}
-
-.po-button.create {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-
-.po-button.create:hover {
-  background: var(--color-accent-hover);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
-}
-
-.po-button.view {
-  background: var(--color-text-muted);
-  color: var(--color-on-accent);
-}
-
-.po-button.view:hover {
-  background: var(--color-text-secondary);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
 }
 </style>

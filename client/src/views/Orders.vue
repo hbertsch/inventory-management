@@ -6,7 +6,10 @@
     </div>
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
-    <div v-else-if="error" class="error">{{ error }}</div>
+    <div v-else-if="error" class="error">
+      {{ error }}
+      <button type="button" @click="loadOrders">{{ t('common.retry') }}</button>
+    </div>
     <div v-else>
       <div class="stats-grid">
         <div class="stat-card success">
@@ -56,7 +59,7 @@
                     <div class="items-dropdown">
                       <div v-for="(item, idx) in order.items" :key="idx" class="item-entry">
                         <span class="item-name">{{ translateProductName(item.name) }}</span>
-                        <span class="item-meta">{{ t('orders.quantity') }}: {{ item.quantity }} @ {{ currencySymbol }}{{ item.unit_price }}</span>
+                        <span class="item-meta">{{ t('orders.quantity') }}: {{ item.quantity }} @ {{ formatCurrencyWithDecimals(item.unit_price, currentCurrency, 2) }}</span>
                       </div>
                     </div>
                   </details>
@@ -68,7 +71,10 @@
                 </td>
                 <td class="col-date">{{ formatDate(order.order_date) }}</td>
                 <td class="col-date">{{ formatDate(order.expected_delivery) }}</td>
-                <td class="col-value"><strong>{{ currencySymbol }}{{ order.total_value.toLocaleString() }}</strong></td>
+                <td class="col-value"><strong>{{ formatCurrencyWithDecimals(order.total_value, currentCurrency, 2) }}</strong></td>
+              </tr>
+              <tr v-if="orders.length === 0">
+                <td colspan="7">{{ t('common.noMatches') }}</td>
               </tr>
             </tbody>
           </table>
@@ -79,19 +85,17 @@
 </template>
 
 <script>
-import { ref, onMounted, watch, computed } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrencyWithDecimals } from '../utils/currency'
 
 export default {
   name: 'Orders',
   setup() {
     const { t, currentCurrency, translateProductName, translateCustomerName } = useI18n()
 
-    const currencySymbol = computed(() => {
-      return currentCurrency.value === 'JPY' ? '¥' : '$'
-    })
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
@@ -107,7 +111,8 @@ export default {
 
     const loadOrders = async () => {
       try {
-        loading.value = true
+        if (error.value) loading.value = true
+        error.value = null
         const filters = getCurrentFilters()
         const fetchedOrders = await api.getOrders(filters)
 
@@ -118,7 +123,8 @@ export default {
           return dateA - dateB
         })
       } catch (err) {
-        error.value = 'Failed to load orders: ' + err.message
+        error.value = 'Failed to load orders'
+        console.error(err)
       } finally {
         loading.value = false
       }
@@ -159,11 +165,13 @@ export default {
       t,
       loading,
       error,
+      loadOrders,
       orders,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
-      currencySymbol,
+      currentCurrency,
+      formatCurrencyWithDecimals,
       translateProductName,
       translateCustomerName
     }
@@ -181,6 +189,7 @@ export default {
 .orders-table {
   table-layout: fixed;
   width: 100%;
+  min-width: 1060px; /* sum of the column widths */
 }
 
 /* Column widths */
@@ -210,10 +219,6 @@ export default {
 }
 
 /* Items details styling */
-.items-details {
-  position: relative;
-}
-
 .items-summary {
   cursor: pointer;
   color: var(--color-accent);
@@ -244,20 +249,13 @@ export default {
   text-decoration: underline;
 }
 
-/* Dropdown container */
+/* Item list, in the flow so the table container cannot cut it off */
 .items-dropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
   margin-top: var(--space-2);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
-  padding: var(--space-3);
-  z-index: var(--z-raised);
-  min-width: 300px;
-  max-width: 400px;
+  padding: var(--space-1);
 }
 
 .item-entry {

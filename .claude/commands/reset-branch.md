@@ -8,9 +8,14 @@ Steps:
 1. Check current branch with `git branch --show-current`
 2. If already on main/master, inform user no reset needed
 3. If on feature branch:
-   - Show commits to be lost: `git log main..HEAD --oneline`
    - Store the branch name
-   - Use GitHub MCP to find and close any PRs for this branch: `mcp__github__list_pull_requests` (filter by head branch), then `mcp__github__update_pull_request` to close them
+   - Before anything destructive, show everything that would be lost or closed:
+     - Commits: `git log main..HEAD --oneline`
+     - Uncommitted changes: `git status --short`
+     - Untracked files and directories that would be removed: `git clean -nd`
+     - Open PRs for this branch: `mcp__github__list_pull_requests` (filter by head branch)
+   - Ask for confirmation with `AskUserQuestion`. Stop here, without changing anything, unless the answer is yes
+   - Close the listed PRs: `mcp__github__update_pull_request`
    - Switch to main: `git checkout main`
    - Delete the feature branch: `git branch -D <branch-name>`
    - Clean up working directory: `git reset --hard HEAD` to discard all tracked file changes

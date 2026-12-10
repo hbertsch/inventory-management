@@ -2,7 +2,7 @@
   <Teleport to="body">
     <Transition name="modal">
       <div v-if="isOpen" class="modal-overlay" @click="close">
-        <div class="modal-container tasks-modal-container" @click.stop>
+        <div class="modal-container tasks-modal-container" v-dialog="close" role="dialog" aria-modal="true" tabindex="-1" @click.stop>
           <div class="modal-header">
             <h3 class="modal-title">{{ t('tasks.title') }}</h3>
             <button class="close-button" @click="close">
@@ -350,6 +350,7 @@ export default {
 
 .form-row {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-4);
   margin-bottom: var(--space-4);
 }
@@ -362,7 +363,8 @@ export default {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  flex: 1;
+  flex: 1 1 160px;
+  min-width: 0;
 }
 
 .form-group.flex-1 {

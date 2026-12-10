@@ -23,6 +23,7 @@ export default {
       revenueYTD: '収益（注文）年初来',
       revenueMTD: '収益（注文）月初来',
       avgProcessingTime: '平均処理時間（日）',
+      sample: 'サンプル値',
       goal: '目標'
     },
     summary: {
@@ -46,6 +47,7 @@ export default {
     inventoryShortages: {
       title: '在庫不足',
       noShortages: '在庫不足なし - すべての注文を履行できます！',
+      noMatches: '選択したフィルターに該当する在庫不足はありません',
       noData: '選択したフィルターのデータがありません',
       orderId: '注文ID',
       sku: 'SKU',
@@ -152,11 +154,12 @@ export default {
       procurement: '調達',
       operational: '運営',
       labor: '人件費',
-      overhead: '間接費'
+      overhead: '間接費',
+      showDetails: '{month}のコスト内訳を表示'
     },
     categorySpending: {
       title: 'カテゴリ別支出',
-      ofTotal: '全体の'
+      ofTotal: 'カテゴリ支出に占める割合'
     },
     transactions: {
       title: '最近の取引',
@@ -194,7 +197,6 @@ export default {
     title: '業績レポート',
     description: '四半期ごとの業績指標と月次の推移を表示',
     loading: 'レポートを読み込み中...',
-    loadError: 'レポートの読み込みに失敗しました: {message}',
     quarterlyPerformance: '四半期業績',
     monthlyRevenueTrend: '月次売上推移',
     monthOverMonth: '前月比分析',
@@ -344,6 +346,8 @@ export default {
 
   // Common
   common: {
+    retry: '再試行',
+    noMatches: '該当するデータがありません',
     loading: '読み込み中...',
     error: 'エラー',
     noData: 'データがありません',

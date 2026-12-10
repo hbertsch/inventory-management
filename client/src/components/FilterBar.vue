@@ -2,7 +2,7 @@
   <div class="filters-bar">
     <div class="filters-container">
       <div class="filters-grid">
-        <div class="filter-group">
+        <div v-if="visibleFilters.includes('period')" class="filter-group">
           <label>{{ t('filters.timePeriod') }}</label>
           <select v-model="selectedPeriod" class="filter-select">
             <option value="all">{{ t('filters.allMonths') }}</option>
@@ -21,7 +21,7 @@
           </select>
         </div>
 
-        <div class="filter-group">
+        <div v-if="visibleFilters.includes('location')" class="filter-group">
           <label>{{ t('filters.location') }}</label>
           <select v-model="selectedLocation" class="filter-select">
             <option value="all">{{ t('filters.all') }}</option>
@@ -31,7 +31,7 @@
           </select>
         </div>
 
-        <div class="filter-group">
+        <div v-if="visibleFilters.includes('category')" class="filter-group">
           <label>{{ t('filters.category') }}</label>
           <select v-model="selectedCategory" class="filter-select">
             <option value="all">{{ t('filters.all') }}</option>
@@ -43,7 +43,7 @@
           </select>
         </div>
 
-        <div class="filter-group">
+        <div v-if="visibleFilters.includes('status')" class="filter-group">
           <label>{{ t('filters.orderStatus') }}</label>
           <select v-model="selectedStatus" class="filter-select">
             <option value="all">{{ t('filters.all') }}</option>
@@ -58,7 +58,7 @@
       <button
         class="reset-filters-btn"
         @click="resetFilters"
-        :disabled="!hasActiveFilters"
+        :disabled="!hasVisibleActiveFilters"
         title="Reset all filters"
       >
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -70,6 +70,8 @@
 </template>
 
 <script>
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
 
@@ -81,11 +83,23 @@ export default {
       selectedLocation,
       selectedCategory,
       selectedStatus,
-      hasActiveFilters,
       resetFilters
     } = useFilters()
 
     const { t } = useI18n()
+    const route = useRoute()
+
+    const filterValues = {
+      period: selectedPeriod,
+      location: selectedLocation,
+      category: selectedCategory,
+      status: selectedStatus
+    }
+    const visibleFilters = computed(() => route.meta.filters || [])
+    // a hidden filter keeps its value, so it must not enable the reset button
+    const hasVisibleActiveFilters = computed(() => {
+      return visibleFilters.value.some(name => filterValues[name].value !== 'all')
+    })
 
     return {
       t,
@@ -93,7 +107,8 @@ export default {
       selectedLocation,
       selectedCategory,
       selectedStatus,
-      hasActiveFilters,
+      visibleFilters,
+      hasVisibleActiveFilters,
       resetFilters
     }
   }

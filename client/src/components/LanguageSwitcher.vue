@@ -1,9 +1,9 @@
 <template>
-  <div class="language-switcher">
+  <div class="language-switcher" @focusout="handleFocusOut" @keydown.esc="handleEscape">
     <button
+      ref="languageButton"
       class="language-button"
       @click="toggleDropdown"
-      @blur="handleBlur"
     >
       <svg
         width="20"
@@ -30,13 +30,13 @@
       </svg>
     </button>
 
-    <div v-if="isDropdownOpen" class="dropdown-menu">
+    <div v-if="isDropdownOpen" class="dropdown-menu" @mousedown.prevent>
       <button
         v-for="locale in availableLocales"
         :key="locale"
         class="dropdown-item"
         :class="{ active: currentLocale === locale }"
-        @mousedown.prevent="selectLanguage(locale)"
+        @click="selectLanguage(locale)"
       >
         <span class="language-name">{{ getLanguageName(locale) }}</span>
         <svg
@@ -61,6 +61,7 @@ import { useI18n } from '../composables/useI18n'
 const { currentLocale, setLocale, availableLocales, localeName } = useI18n()
 
 const isDropdownOpen = ref(false)
+const languageButton = ref(null)
 
 const languageNames = {
   en: 'English',
@@ -72,19 +73,32 @@ const getLanguageName = (locale) => {
 }
 
 const toggleDropdown = () => {
+  // Safari does not focus a clicked button, but focusout needs the focus
+  languageButton.value.focus()
   isDropdownOpen.value = !isDropdownOpen.value
 }
 
-const handleBlur = () => {
-  // Delay to allow mousedown events on dropdown items to fire first
-  setTimeout(() => {
+const closeDropdown = () => {
+  // the focused item is removed with the menu
+  languageButton.value.focus()
+  isDropdownOpen.value = false
+}
+
+const handleFocusOut = (event) => {
+  if (!event.currentTarget.contains(event.relatedTarget)) {
     isDropdownOpen.value = false
-  }, 200)
+  }
+}
+
+const handleEscape = (event) => {
+  if (!isDropdownOpen.value) return
+  event.stopPropagation()
+  closeDropdown()
 }
 
 const selectLanguage = (locale) => {
   setLocale(locale)
-  isDropdownOpen.value = false
+  closeDropdown()
 }
 </script>
 
