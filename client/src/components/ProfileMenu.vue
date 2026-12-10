@@ -1,5 +1,5 @@
 <template>
-  <div class="profile-menu">
+  <div class="profile-menu" :class="{ compact }">
     <button
       class="profile-button"
       @click="toggleDropdown"
@@ -82,6 +82,9 @@ const { currentUser, logout, getInitials } = useAuth()
 const { t } = useI18n()
 
 const isDropdownOpen = ref(false)
+defineProps({
+  compact: Boolean
+})
 const emit = defineEmits(['show-profile-details', 'show-tasks'])
 
 const pendingTaskCount = computed(() => {
@@ -288,5 +291,23 @@ const handleLogout = () => {
   border-radius: var(--radius-lg);
   min-width: 20px;
   text-align: center;
+}
+
+/* icon rail (no rail below 768px): avatar only, dropdown opens beside it */
+@media (min-width: 768px) {
+  .compact .profile-button {
+    justify-content: center;
+    padding: var(--space-2) 0;
+  }
+
+  .compact .profile-name,
+  .compact .chevron {
+    display: none;
+  }
+
+  .compact .dropdown-menu {
+    left: calc(100% + var(--space-4));
+    bottom: 0;
+  }
 }
 </style>

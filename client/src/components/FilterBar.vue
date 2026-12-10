@@ -189,4 +189,41 @@ export default {
   width: 18px;
   height: 18px;
 }
+
+/* narrow screens: label above its select, so the selects keep their width */
+@media (max-width: 1279px) {
+  .filters-container {
+    align-items: flex-end;
+    gap: var(--space-3);
+  }
+
+  .filters-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 140px));
+    gap: var(--space-3);
+  }
+
+  .filter-group {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .filter-select {
+    width: 100%;
+    padding: 0 var(--space-2);
+  }
+}
+
+/* phone: two filters per row */
+@media (max-width: 767px) {
+  .filters-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .filter-group {
+    gap: var(--space-1);
+  }
+}
 </style>

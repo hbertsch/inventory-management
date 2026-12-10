@@ -1,7 +1,8 @@
 <template>
-  <div class="app-shell">
+  <div class="app-shell" :class="{ 'is-collapsed': isSidebarCollapsed, 'drawer-open': isDrawerOpen }">
     <aside class="sidebar">
       <div class="sidebar-header">
+        <span class="brand-initials">{{ getInitials(t('nav.companyName')) }}</span>
         <span class="brand-name">{{ t('nav.companyName') }}</span>
         <span class="brand-subtitle">{{ t('nav.subtitle') }}</span>
       </div>
@@ -12,26 +13,47 @@
           :key="item.path"
           :to="item.path"
           class="nav-item"
+          :title="item.label"
           exact-active-class="is-active"
         >
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path :d="item.iconPath" />
           </svg>
-          <span>{{ item.label }}</span>
+          <span class="nav-label">{{ item.label }}</span>
         </router-link>
       </nav>
 
       <div class="sidebar-footer">
+        <button
+          class="collapse-button"
+          :aria-label="isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+          :aria-expanded="!isSidebarCollapsed"
+          @click="isSidebarCollapsed = !isSidebarCollapsed"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 17l-5-5 5-5M18 17l-5-5 5-5" />
+          </svg>
+        </button>
         <ProfileMenu
+          :compact="isSidebarCollapsed"
           @show-profile-details="showProfileDetails = true"
           @show-tasks="showTasks = true"
         />
       </div>
     </aside>
 
+    <div class="sidebar-backdrop" @click="isDrawerOpen = false" />
+
     <div class="main-column">
       <header class="topbar">
+        <button class="menu-button" aria-label="Open navigation" @click="isDrawerOpen = true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
         <FilterBar />
         <LanguageSwitcher />
       </header>
@@ -58,7 +80,8 @@
 </template>
 
 <script>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { api } from './api'
 import { useAuth } from './composables/useAuth'
 import { useI18n } from './composables/useI18n'
@@ -78,11 +101,19 @@ export default {
     LanguageSwitcher
   },
   setup() {
-    const { currentUser } = useAuth()
+    const { currentUser, getInitials } = useAuth()
     const { t } = useI18n()
     const showProfileDetails = ref(false)
     const showTasks = ref(false)
     const apiTasks = ref([])
+    // mid-size screens start with the icon rail
+    const isSidebarCollapsed = ref(window.innerWidth >= 768 && window.innerWidth < 1280)
+    const isDrawerOpen = ref(false)
+    const route = useRoute()
+
+    watch(() => route.path, () => {
+      isDrawerOpen.value = false
+    })
 
     // Merge mock tasks from currentUser with API tasks
     const tasks = computed(() => {
@@ -163,6 +194,9 @@ export default {
     return {
       t,
       navItems,
+      getInitials,
+      isSidebarCollapsed,
+      isDrawerOpen,
       showProfileDetails,
       showTasks,
       tasks,
@@ -203,6 +237,7 @@ body {
   background: var(--color-night);
   color: var(--color-on-night);
   z-index: var(--z-sidebar);
+  transition: width 200ms;
 }
 
 .sidebar-header {
@@ -227,6 +262,11 @@ body {
   z-index: -1;
 }
 
+.brand-initials {
+  display: none;
+}
+
+.brand-initials,
 .brand-name {
   font-family: var(--font-display);
   font-stretch: var(--display-stretch);
@@ -292,6 +332,9 @@ body {
 }
 
 .sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   padding: var(--space-4) var(--space-3);
   border-top: 1px solid var(--color-night-border);
 }
@@ -302,6 +345,7 @@ body {
   margin-left: var(--sidebar-width);
   display: flex;
   flex-direction: column;
+  transition: margin-left 200ms;
 }
 
 .topbar {
@@ -315,6 +359,56 @@ body {
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   z-index: var(--z-topbar);
+}
+
+.collapse-button,
+.menu-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  cursor: pointer;
+}
+
+.collapse-button {
+  align-self: flex-end;
+  border: none;
+  color: var(--color-sidebar-text);
+}
+
+.collapse-button:hover {
+  background: var(--color-night-raised);
+  color: var(--color-on-night);
+}
+
+.collapse-button:focus-visible {
+  outline: 2px solid var(--color-sunset-pink);
+  outline-offset: -2px;
+}
+
+.menu-button {
+  display: none;
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.menu-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.collapse-button svg,
+.menu-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.sidebar-backdrop {
+  display: none;
 }
 
 .content {
@@ -518,5 +612,97 @@ tbody tr:hover {
   border-radius: var(--radius-md);
   margin: var(--space-4) 0;
   font-size: var(--text-base);
+}
+
+/* icon rail */
+@media (min-width: 768px) {
+  .is-collapsed .sidebar {
+    width: var(--sidebar-width-collapsed);
+  }
+
+  .is-collapsed .main-column {
+    margin-left: var(--sidebar-width-collapsed);
+  }
+
+  .is-collapsed .sidebar-header {
+    align-items: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .is-collapsed .brand-initials {
+    display: block;
+  }
+
+  .is-collapsed .brand-name,
+  .is-collapsed .brand-subtitle,
+  .is-collapsed .nav-label {
+    display: none;
+  }
+
+  .is-collapsed .nav-item {
+    justify-content: center;
+  }
+
+  .is-collapsed .collapse-button {
+    align-self: center;
+  }
+
+  .is-collapsed .collapse-button svg {
+    transform: rotate(180deg);
+  }
+}
+
+/* phone drawer */
+@media (max-width: 767px) {
+  .sidebar {
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 200ms, visibility 200ms;
+  }
+
+  .drawer-open .sidebar {
+    transform: translateX(0);
+    visibility: visible;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .drawer-open .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: var(--color-overlay);
+    z-index: var(--z-backdrop);
+  }
+
+  .main-column {
+    margin-left: 0;
+  }
+
+  .collapse-button {
+    display: none;
+  }
+
+  .menu-button {
+    display: flex;
+  }
+
+  /* the filters wrap to their own rows, so the tall bar scrolls with the page */
+  .topbar {
+    position: relative;
+    height: auto;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .topbar .filters-bar {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .content {
+    padding: var(--space-6) var(--space-4);
+  }
 }
 </style>
