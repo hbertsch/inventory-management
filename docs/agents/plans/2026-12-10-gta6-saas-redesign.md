@@ -319,21 +319,21 @@ Pattern: `.claude/skills/modern-ui/references/layout.md` (drawer CSS, `isDrawerO
 
 **Tasks**:
 
-- [ ] `client/src/App.vue` script: add `isSidebarCollapsed` (start value `window.innerWidth >= 768 && window.innerWidth < 1280`) and `isDrawerOpen` (start `false`); a `watch` on `route.path` closes the drawer.
-- [ ] `client/src/App.vue` template: a collapse button in the sidebar footer above the profile menu (chevron icon only, no visible text, `aria-label="Collapse sidebar"` / `"Expand sidebar"`, `aria-expanded`), a menu button in the top bar (`aria-label="Open navigation"`), the backdrop element, `title="<label>"` on each nav item for the rail tooltip.
-- [ ] `client/src/App.vue` styles: `.is-collapsed` sets the sidebar to `--sidebar-width-collapsed`, hides labels, brand subtitle and profile name with `display: none`, centers icons, shows only the brand initials and the avatar; `.main-column` margin follows the width with a 200 ms transition. Below 768 px: drawer from `layout.md` (sidebar off-canvas at full width 248 px, backdrop at `--z-backdrop`), collapse button hidden, menu button shown.
-- [ ] `client/src/components/ProfileMenu.vue`: when the sidebar is collapsed only the avatar shows and the dropdown opens to the right of the rail instead of being clipped (add a `compact` Boolean prop, passed from `App.vue`). The rest of its styling is done in Phase 1.
-- [ ] Commit: `git add client/src/App.vue client/src/components/ProfileMenu.vue && git commit -m "Add icons-only sidebar mode and a phone drawer"`
+- [x] `client/src/App.vue` script: add `isSidebarCollapsed` (start value `window.innerWidth >= 768 && window.innerWidth < 1280`) and `isDrawerOpen` (start `false`); a `watch` on `route.path` closes the drawer.
+- [x] `client/src/App.vue` template: a collapse button in the sidebar footer above the profile menu (chevron icon only, no visible text, `aria-label="Collapse sidebar"` / `"Expand sidebar"`, `aria-expanded`), a menu button in the top bar (`aria-label="Open navigation"`), the backdrop element, `title="<label>"` on each nav item for the rail tooltip.
+- [x] `client/src/App.vue` styles: `.is-collapsed` sets the sidebar to `--sidebar-width-collapsed`, hides labels, brand subtitle and profile name with `display: none`, centers icons, shows only the brand initials and the avatar; `.main-column` margin follows the width with a 200 ms transition. Below 768 px: drawer from `layout.md` (sidebar off-canvas at full width 248 px, backdrop at `--z-backdrop`), collapse button hidden, menu button shown.
+- [x] `client/src/components/ProfileMenu.vue`: when the sidebar is collapsed only the avatar shows and the dropdown opens to the right of the rail instead of being clipped (add a `compact` Boolean prop, passed from `App.vue`). The rest of its styling is done in Phase 1.
+- [x] Commit: `git add client/src/App.vue client/src/components/ProfileMenu.vue && git commit -m "Add icons-only sidebar mode and a phone drawer"`
 
 **Automated Verification**:
 
-- [ ] Build passes: `cd client && npm run build` (~1 s)
-- [ ] Token check passes for `client/src/App.vue client/src/components/ProfileMenu.vue`.
-- [ ] Black-box at 1440 px: on `/`, `agent-browser eval "document.querySelector('.sidebar').offsetWidth"` prints `248`; click the collapse button; it prints `72`; capture `/tmp/ui-redesign/phase5/overview-collapsed-1440.png`; click again, `248`. Oracle: the width tokens (`--sidebar-width`, `--sidebar-width-collapsed`), tolerance 0 px.
-- [ ] Black-box at 1024 px: fresh `open` of `/` with `set viewport 1024 900` before load, then reload; sidebar width `72`; every nav item still navigates (click Orders, `get url` ends with `/orders`). Capture `overview-1024.png`. Oracle: the 768-1279 px rule.
-- [ ] Black-box at 390 px: after load the sidebar is off-screen (`.sidebar` `getBoundingClientRect().right` ≤ 0); click the menu button, `right` = 248 and capture `overview-drawer-390.png`; click Inventory, URL ends with `/inventory` and the drawer is closed again (`right` ≤ 0). Oracle: the drawer rule and the route list.
-- [ ] Black-box at 1024 px with the rail collapsed: click `.profile-button`, capture `profile-menu-collapsed-1024.png`; the dropdown's `getBoundingClientRect().left` ≥ 72 and `right` ≤ `window.innerWidth`. Oracle: rail width and viewport.
-- [ ] Black-box at 1440 px: text parity check for all six routes still passes with the sidebar expanded (~40 s); oracle: `before` text files.
+- [x] Build passes: `cd client && npm run build` (~1 s)
+- [x] Token check passes for `client/src/App.vue client/src/components/ProfileMenu.vue`.
+- [x] Black-box at 1440 px: on `/`, `agent-browser eval "document.querySelector('.sidebar').offsetWidth"` prints `248`; click the collapse button; it prints `72`; capture `/tmp/ui-redesign/phase5/overview-collapsed-1440.png`; click again, `248`. Oracle: the width tokens (`--sidebar-width`, `--sidebar-width-collapsed`), tolerance 0 px.
+- [x] Black-box at 1024 px: fresh `open` of `/` with `set viewport 1024 900` before load, then reload; sidebar width `72`; every nav item still navigates (click Orders, `get url` ends with `/orders`). Capture `overview-1024.png`. Oracle: the 768-1279 px rule.
+- [x] Black-box at 390 px: after load the sidebar is off-screen (`.sidebar` `getBoundingClientRect().right` ≤ 0); click the menu button, `right` = 248 and capture `overview-drawer-390.png`; click Inventory, URL ends with `/inventory` and the drawer is closed again (`right` ≤ 0). Oracle: the drawer rule and the route list.
+- [x] Black-box at 1024 px with the rail collapsed: click `.profile-button`, capture `profile-menu-collapsed-1024.png`; the dropdown's `getBoundingClientRect().left` ≥ 72 and `right` ≤ `window.innerWidth`. Oracle: rail width and viewport.
+- [x] Black-box at 1440 px: text parity check for all six routes still passes with the sidebar expanded (~40 s); oracle: `before` text files.
 
 ---
 
@@ -399,6 +399,7 @@ Written during implementation. Empty at plan time.
 - Phase 2: `vue-expert` is not available to the worker, so the `.vue` edits were made directly.
 - Phase 3: added token `--z-raised: 10` (`tokens.css`) for the order items dropdown. SKUs, order numbers and inventory badges stay on one line; `Orders.vue` lowers the `.stats-grid` column minimum to 200px so the four cards fit one row. `vue-expert` again unavailable, edits made directly.
 - Phase 4: small status text (trend changes, finance and report changes) uses the `--color-*-text` tokens instead of the base `--color-success/info/danger` the Demand task names, because the base colors miss 4.5:1 on white. Chart series are the sunset stops; the colored left borders on Finance, Demand and Reports cards are gone (one card style). The transactions table uses `--space-1` side padding so five columns fit half the page. `vue-expert` again unavailable, edits made directly.
+- Phase 5: below 1280 px the filter labels sit above their selects (`FilterBar.vue`, added to the phase commit); below 768 px the filters wrap to two per row and the top bar scrolls with the page instead of staying sticky, because it is about 200 px tall there. `vue-expert` again unavailable, edits made directly.
 
 ### Lessons
 
@@ -410,7 +411,7 @@ Written during implementation. Empty at plan time.
 - `agent-browser click` on a row below the fold hits the sticky top bar; run `scrollIntoView({block:'center'})` first.
 - Phase 4: shared `.stats-grid` (min 280px) wraps four cards next to the sidebar; `Reports.vue` has its own `.stats-grid`. Drop view overrides of `.page-header`, `.card-header`, `.card-title`, `.loading`, `.error` so the shared classes apply.
 - Pre-existing, seen in Phase 4, not changed: Demand shows increasing changes as `++50.0%`; Finance mixes `$2.562.000` and `$31,166,853` number formats.
-
+- Phase 5: only the shell adapts to narrow screens. View content is wider than the screen at 390 px (overview, inventory search box, finance and reports charts) and partly at 768 px (overview summary cards); at 1024 px the overview category bars clip their values. Not changed, no task covers it.
 ## References
 
 - Related code: `client/src/App.vue:1-55`, `client/src/App.vue:164-486`, `client/src/components/FilterBar.vue:104-120`, `client/src/main.js:11-21`, `client/src/locales/en.js:3-11`
