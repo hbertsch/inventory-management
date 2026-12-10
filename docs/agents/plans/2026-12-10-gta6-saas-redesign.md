@@ -345,20 +345,20 @@ Pattern: `client/src/components/ProductDetailModal.vue` after Phase 2
 
 **Tasks**:
 
-- [ ] `client/src/components/LanguageSwitcher.vue` styles (`:91` onwards): tokens; dropdown `z-index: var(--z-dropdown)`.
-- [ ] `client/src/components/ProfileDetailsModal.vue` (`:99` onwards): tokens; overlay `z-index: var(--z-modal-nested)`.
-- [ ] `client/src/components/TasksModal.vue` (`:247` onwards): tokens; overlay `z-index: var(--z-modal)`.
-- [ ] Replace `docs/dashboard-screenshot.png` with a fresh 1440 px capture of `/` (same file name, the README link stays valid).
-- [ ] Update `CLAUDE.md` "File Locations" (`Styles:` line, add `client/src/styles/tokens.css`) and "Design System" (sidebar shell, GTA 6 palette tokens, Archivo font, collapse and drawer breakpoints). `CLAUDE.md` has open user changes: edit it but do not stage or commit it; mention this in the phase report.
-- [ ] Commit: `git add client/src/components/LanguageSwitcher.vue client/src/components/ProfileDetailsModal.vue client/src/components/TasksModal.vue docs/dashboard-screenshot.png && git commit -m "Restyle language and task overlays and refresh the screenshot"`
+- [x] `client/src/components/LanguageSwitcher.vue` styles (`:91` onwards): tokens; dropdown `z-index: var(--z-dropdown)`.
+- [x] `client/src/components/ProfileDetailsModal.vue` (`:99` onwards): tokens; overlay `z-index: var(--z-modal-nested)`.
+- [x] `client/src/components/TasksModal.vue` (`:247` onwards): tokens; overlay `z-index: var(--z-modal)`.
+- [x] Replace `docs/dashboard-screenshot.png` with a fresh 1440 px capture of `/` (same file name, the README link stays valid).
+- [x] Update `CLAUDE.md` "File Locations" (`Styles:` line, add `client/src/styles/tokens.css`) and "Design System" (sidebar shell, GTA 6 palette tokens, Archivo font, collapse and drawer breakpoints). `CLAUDE.md` has open user changes: edit it but do not stage or commit it; mention this in the phase report.
+- [x] Commit: `git add client/src/components/LanguageSwitcher.vue client/src/components/ProfileDetailsModal.vue client/src/components/TasksModal.vue docs/dashboard-screenshot.png && git commit -m "Restyle language and task overlays and refresh the screenshot"`
 
 **Automated Verification**:
 
-- [ ] Build passes: `cd client && npm run build` (~1 s)
-- [ ] Token check passes for the three component files above.
-- [ ] Black-box at 1440 px: open the language switcher, choose Japanese, capture `/tmp/ui-redesign/phase6/overview-ja-1440.png`; the sidebar labels read 概要, 在庫, 注文; switch back to English. Oracle: `client/src/locales/ja.js:3-6`.
-- [ ] Black-box at 1440 px: click `.profile-button`, then the tasks entry (see Commands), capture `tasks-modal-1440.png`; close it, then the profile details entry, capture `profile-modal-1440.png`. The overlay-above-sidebar check prints `true` for both; oracle: `elementFromPoint` inside the sidebar (see Commands).
-- [ ] Black-box: final capture of all six routes into `/tmp/ui-redesign/after/` at 1440 px; text parity check passes for all six; oracle: `before` text files.
+- [x] Build passes: `cd client && npm run build` (~1 s)
+- [x] Token check passes for the three component files above.
+- [x] Black-box at 1440 px: open the language switcher, choose Japanese, capture `/tmp/ui-redesign/phase6/overview-ja-1440.png`; the sidebar labels read 概要, 在庫, 注文; switch back to English. Oracle: `client/src/locales/ja.js:3-6`.
+- [x] Black-box at 1440 px: click `.profile-button`, then the tasks entry (see Commands), capture `tasks-modal-1440.png`; close it, then the profile details entry, capture `profile-modal-1440.png`. The overlay-above-sidebar check prints `true` for both; oracle: `elementFromPoint` inside the sidebar (see Commands).
+- [x] Black-box: final capture of all six routes into `/tmp/ui-redesign/after/` at 1440 px; text parity check passes for all six; oracle: `before` text files.
 
 ---
 
@@ -400,6 +400,7 @@ Written during implementation. Empty at plan time.
 - Phase 3: added token `--z-raised: 10` (`tokens.css`) for the order items dropdown. SKUs, order numbers and inventory badges stay on one line; `Orders.vue` lowers the `.stats-grid` column minimum to 200px so the four cards fit one row. `vue-expert` again unavailable, edits made directly.
 - Phase 4: small status text (trend changes, finance and report changes) uses the `--color-*-text` tokens instead of the base `--color-success/info/danger` the Demand task names, because the base colors miss 4.5:1 on white. Chart series are the sunset stops; the colored left borders on Finance, Demand and Reports cards are gone (one card style). The transactions table uses `--space-1` side padding so five columns fit half the page. `vue-expert` again unavailable, edits made directly.
 - Phase 5: below 1280 px the filter labels sit above their selects (`FilterBar.vue`, added to the phase commit); below 768 px the filters wrap to two per row and the top bar scrolls with the page instead of staying sticky, because it is about 200 px tall there. `vue-expert` again unavailable, edits made directly.
+- Phase 6: the three overlays use the shared modal look (accent avatar and add button instead of the blue/violet gradients, 1px borders). The refreshed `docs/dashboard-screenshot.png` is 1440x900, as the capture command produces it. `CLAUDE.md` is updated but left uncommitted (it holds open user changes). `vue-expert` again unavailable, edits made directly.
 
 ### Lessons
 
@@ -412,6 +413,8 @@ Written during implementation. Empty at plan time.
 - Phase 4: shared `.stats-grid` (min 280px) wraps four cards next to the sidebar; `Reports.vue` has its own `.stats-grid`. Drop view overrides of `.page-header`, `.card-header`, `.card-title`, `.loading`, `.error` so the shared classes apply.
 - Pre-existing, seen in Phase 4, not changed: Demand shows increasing changes as `++50.0%`; Finance mixes `$2.562.000` and `$31,166,853` number formats.
 - Phase 5: only the shell adapts to narrow screens. View content is wider than the screen at 390 px (overview, inventory search box, finance and reports charts) and partly at 768 px (overview summary cards); at 1024 px the overview category bars clip their values. Not changed, no task covers it.
+- Seen in Phase 6, not changed: in Japanese at 1440 px the smallest overview category bar clips its yen value (Circuit Boards).
+
 ## References
 
 - Related code: `client/src/App.vue:1-55`, `client/src/App.vue:164-486`, `client/src/components/FilterBar.vue:104-120`, `client/src/main.js:11-21`, `client/src/locales/en.js:3-11`
