@@ -4,7 +4,7 @@ git_commit: 64793a0
 branch: new_features
 topic: "Redesign the Vue client into a SaaS layout with a left sidebar and a GTA 6 inspired look"
 tags: [plan, client, ui, vue, design-tokens]
-status: in-progress
+status: done
 ---
 
 # GTA 6 SaaS Redesign Implementation Plan
@@ -373,13 +373,13 @@ Pattern: `client/src/components/ProductDetailModal.vue` after Phase 2
 
 **Manual Verification**:
 
-- [ ] The app reads as a professional SaaS tool and the GTA 6 sunset feel is recognisable without hurting readability.
+- [x] The app reads as a professional SaaS tool and the GTA 6 sunset feel is recognisable without hurting readability.
    1. Click through all six pages at full width.
    2. Compare with `/tmp/ui-redesign/before/*.png`.
-- [ ] Collapsing the sidebar and the phone drawer feel smooth and the icons are clear without labels.
+- [x] Collapsing the sidebar and the phone drawer feel smooth and the icons are clear without labels.
    1. Click the collapse button twice.
    2. Make the window narrow and open the menu.
-- [ ] Headings are larger than the blocks they introduce on every page, and pink/orange are used sparingly.
+- [x] Headings are larger than the blocks they introduce on every page, and pink/orange are used sparingly.
 
 ---
 
@@ -417,6 +417,7 @@ Written during implementation. Empty at plan time.
 
 ## References
 
+- Results: `docs/agents/results/2026-12-10-gta6-saas-redesign.md`
 - Related code: `client/src/App.vue:1-55`, `client/src/App.vue:164-486`, `client/src/components/FilterBar.vue:104-120`, `client/src/main.js:11-21`, `client/src/locales/en.js:3-11`
 - Project skill: `.claude/skills/modern-ui/SKILL.md`, `.claude/skills/modern-ui/references/layout.md`
 - Before screenshot: `docs/dashboard-screenshot.png`
