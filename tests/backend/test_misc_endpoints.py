@@ -204,6 +204,17 @@ class TestSpendingEndpoints:
             category_data = data[0]
             assert "category" in category_data or "name" in category_data
 
+    def test_category_percentages_match_amounts(self, client):
+        """Test that each percentage is the category's share of all category amounts."""
+        data = client.get("/api/spending/categories").json()
+        total_amount = sum(category["amount"] for category in data)
+
+        assert sum(category["percentage"] for category in data) == pytest.approx(100, abs=0.2)
+        for category in data:
+            expected_percentage = category["amount"] / total_amount * 100
+            assert category["percentage"] == pytest.approx(expected_percentage, abs=0.1), \
+                category["category"]
+
     def test_get_recent_transactions(self, client):
         """Test getting recent transactions."""
         response = client.get("/api/spending/transactions")
